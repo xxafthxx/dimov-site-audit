@@ -1,0 +1,54 @@
+# Keep configuration, library code, notes, logs, backups and hidden files private.
+<FilesMatch "^(config\.php|config\.example\.php|schema\.sql|README\.md|error_log|php_errorlog)$">
+    Require all denied
+</FilesMatch>
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>
+<FilesMatch "(\.(bak|old|orig|save|swp|swo|tmp|log|sql|ini|sh|zip|tar|gz|7z|rar|md|txt|dist|lock|yml|yaml|env)|~)$">
+    Require all denied
+</FilesMatch>
+# Text files meant to be public: the font licence, llms.txt and the IndexNow key file (both are made by PHP, see below).
+<Files "OFL.txt">
+    Require all granted
+</Files>
+<Files "llms.txt">
+    Require all granted
+</Files>
+<FilesMatch "^[a-f0-9]{32}\.txt$">
+    Require all granted
+</FilesMatch>
+RedirectMatch 404 ^/?(.*/)?(lib|lang|\.git|\.svn|vendor|node_modules)(/|$)
+
+Options -Indexes
+
+# Public addresses served by PHP: the sitemap, llms.txt, the IndexNow key, and the AI-redesign page in each language.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    # Always use https: logins, payments and cookies must never travel unencrypted.
+    RewriteCond %{HTTPS} !=on
+    RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+    RewriteCond %{REQUEST_URI} ^(.*/(?:ai-website-redesign|ai-redizain-na-sait))/$
+    RewriteRule ^ %1 [R=301,L]
+    RewriteRule ^sitemap\.xml$ sitemap.php [L]
+    RewriteRule ^llms\.txt$ llms.php [L]
+    RewriteRule ^([a-f0-9]{32})\.txt$ indexnow.php?k=$1 [L]
+    RewriteRule ^ai-website-redesign$ redesign.php?l=en [L,QSA]
+    RewriteRule ^ai-redizain-na-sait$ redesign.php?l=bg [L,QSA]
+</IfModule>
+
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+    Header always set Strict-Transport-Security "max-age=31536000" env=HTTPS
+    # Do not advertise the PHP version.
+    Header always unset X-Powered-By
+    Header unset X-Powered-By
+    # Static files: cache for 30 days (style.css and compare.js carry ?v= numbers, so changes still reach visitors).
+    <FilesMatch "\.(webp|jpe?g|png|svg|ico|css|js|woff2?|ttf)$">
+        Header set Cache-Control "public, max-age=2592000"
+    </FilesMatch>
+</IfModule>

@@ -1,0 +1,20 @@
+CREATE TABLE IF NOT EXISTS audits (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    token CHAR(32) NOT NULL UNIQUE,
+    url VARCHAR(500) NOT NULL,
+    email VARCHAR(255) NULL,
+    status ENUM('new','running','done','failed') NOT NULL DEFAULT 'new',
+    error VARCHAR(500) NULL,
+    overall TINYINT UNSIGNED NULL,
+    scores TEXT NULL,
+    issues MEDIUMTEXT NULL,
+    extract MEDIUMTEXT NULL,
+    paid TINYINT(1) NOT NULL DEFAULT 0,
+    stripe_session VARCHAR(255) NULL,
+    redesign_status ENUM('none','queued','working','done','failed') NOT NULL DEFAULT 'none',
+    redesign_html MEDIUMTEXT NULL,
+    ip VARCHAR(45) NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    KEY idx_ip_created (ip, created_at),
+    KEY idx_redesign (redesign_status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
